@@ -20,3 +20,7 @@ Web: https://bentootoo.com/BePresent/
 构建 Windows x64 便携版：`npm run desktop:build`，生成文件位于 `release/`。
 
 GitHub Pages 继续发布仓库中的网页；桌面可执行文件需单独分发。
+
+## 效率模块（BeEfficient）
+
+本机运行 BeEfficient 时，Be Present 会自动连接 `http://127.0.0.1:8765`，并在加号菜单中提供 AI 额度、剩余时间、已赚和 API 额度模块；未连接时这些入口全部隐藏。BeEfficient 是独立的私有仓库，两边的数据格式以其中的 `CONTRACT.md` 为准，本页支持的版本由 `index.html` 的 `BEE_SCHEMA` 声明。

@@ -290,6 +290,33 @@
     #capture-preview[data-state=ready] .capture-preview-content { opacity:1; }
     #capture-preview[data-state=ready] { overflow:auto; }
     @media(max-height:400px) { #capture-image { height:80px; } }
+    .instrument .digital { cursor:default; margin:0; white-space:nowrap; }
+    .instrument.clickable { cursor:pointer; }
+    .instrument .ring-track { fill:none; stroke:#242424; stroke-width:1.7; }
+    .instrument .ring-fill { fill:none; stroke:#efefef; stroke-width:1.9; stroke-linecap:round; transition:stroke-dasharray .8s cubic-bezier(.22,1,.36,1); }
+    .instrument.complete .ring-fill { stroke:#78ce9a; }
+    .instrument .readout-value { fill:#f4f4f4; font-family:Inter,"Helvetica Neue",Arial,sans-serif; font-size:40px; font-weight:300; letter-spacing:-.04em; text-anchor:middle; dominant-baseline:central; font-variant-numeric:tabular-nums; }
+    .instrument .readout-caption { fill:#777; font-family:Inter,"Helvetica Neue",Arial,sans-serif; font-size:10px; letter-spacing:.2em; text-anchor:middle; dominant-baseline:central; }
+    .instrument.stale .ring-fill,.instrument.stale .readout-value { opacity:.42; }
+    .instrument .date,.instrument .zone { overflow-wrap:anywhere; }
+    .disable-animations .instrument .ring-fill { transition:none; }
+    .picker-section { margin:18px 3px 4px; color:#666; font-size:11px; letter-spacing:.1em; }
+    .picker-section:first-child { margin-top:4px; }
+    .module-option span { color:#777; }
+    #bee-settings .bee-address input { width:min(100%,220px); background:#101010; color:#ddd; border:1px solid #333; border-radius:5px; padding:6px 8px; font-size:12px; }
+    #bee-settings .bee-address input:disabled { color:#777; }
+    .bee-status { margin:4px 0 12px; color:#777; font-size:11px; min-height:16px; }
+    #sprint-dialog { width:min(460px,calc(100vw - 40px)); }
+    #sprint-dialog .sprint-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px 18px; }
+    #sprint-dialog label { display:grid; gap:6px; color:#888; font-size:11px; letter-spacing:.04em; }
+    #sprint-dialog input { min-width:0; background:#101010; color:#eee; border:1px solid #333; border-radius:5px; padding:8px 9px; font-size:14px; color-scheme:dark; }
+    #sprint-dialog h3 { margin:24px 0 10px; color:#888; font-size:11px; font-weight:400; letter-spacing:.1em; }
+    #sprint-dialog .sprint-add { display:grid; grid-template-columns:minmax(0,1fr) 96px auto; gap:8px; }
+    #sprint-dialog .sprint-list { list-style:none; margin:12px 0 0; padding:0; max-height:180px; overflow:auto; }
+    #sprint-dialog .sprint-list li { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #1d1d1d; color:#ccc; font-size:13px; font-variant-numeric:tabular-nums; }
+    #sprint-dialog .sprint-list .close { font-size:18px; padding:0 6px; }
+    #sprint-dialog .sprint-actions { display:flex; align-items:center; gap:12px; margin-top:20px; }
+    #sprint-dialog .sprint-status { color:#888; font-size:12px; }
   </style>
 </head>
 <body>
@@ -360,7 +387,7 @@
       </div>
       <div class="settings-footer">
       <p class="developer-note"><span data-i18n="developerBefore">如果你喜欢这个时钟，不妨点击</span><a href="https://bentootoo.com/" target="_blank" rel="noopener noreferrer" data-i18n="developerLink">这里</a><span data-i18n="developerAfter">来看一下开发者是谁吧</span></p>
-      <span class="settings-version">v0.3.0</span><label class="developer-mode-toggle"><span data-i18n="developerOptions">开发者选项</span><input type="checkbox" role="switch" id="developer-options" aria-label="开发者选项" aria-controls="experimental-features"></label></div>
+      <span class="settings-version">v0.4.0</span><label class="developer-mode-toggle"><span data-i18n="developerOptions">开发者选项</span><input type="checkbox" role="switch" id="developer-options" aria-label="开发者选项" aria-controls="experimental-features"></label></div>
       <dialog id="developer-confirm" aria-labelledby="developer-confirm-title" aria-describedby="developer-confirm-message"><h3 id="developer-confirm-title" data-i18n="enableDeveloper">开启开发者选项</h3><p id="developer-confirm-message" data-i18n="developerWarning">开启后会多出很多奇奇怪怪的选项，很可能会有 bug 或者设计不好的地方，请谨慎开启。</p><form method="dialog"><button class="button" value="cancel" autofocus data-i18n="cancelDeveloper">取消</button><button class="button" value="enable" data-i18n="confirmDeveloper">仍然开启</button></form></dialog>
     </section>
   </div>
@@ -1218,7 +1245,7 @@
       if(drag.card.hasPointerCapture(drag.pointerId))drag.card.releasePointerCapture(drag.pointerId);
       if(!commit || !drag.moved || !drag.target?.isConnected || !drag.card.isConnected){scheduleViewportLayout();return;}
       const positions=new Map(cities.filter(city=>city.el).map(city=>[city.id,city.el.getBoundingClientRect()]));
-      const cards=[...container.children],groups=cards.map(card=>cities.filter(city=>city.el===card));
+      const cards=[...container.children].filter(card=>!card.classList.contains('instrument')),groups=cards.map(card=>cities.filter(city=>city.el===card));
       const from=cards.indexOf(drag.card),to=cards.indexOf(drag.target),selected=groups[from][0];
       [groups[from],groups[to]]=[groups[to],groups[from]];
       const visible=new Set(groups.flat());
@@ -1248,7 +1275,7 @@
         }
         drag.ghost.style.transform=`translate(${dx}px,${dy}px)`;
         const target=[...container.children].find(other=>{
-          if(other===card)return false;
+          if(other===card || other.classList.contains('instrument'))return false;
           const rect=other.getBoundingClientRect();
           return event.clientX>=rect.left && event.clientX<=rect.right && event.clientY>=rect.top && event.clientY<=rect.bottom;
         }) || null;
@@ -1457,7 +1484,7 @@
         fusionTimer=setTimeout(()=>mergeMatchingClocks(revision),300);return;
       }
       const date=new Date();
-      const cards=[...container.children];
+      const cards=[...container.children].filter(card=>!card.classList.contains('instrument'));
       let source,target;
       // Start with the rightmost matching clock, keeping the leftmost as its home.
       for(let i=cards.length-1;i>0 && !source;i--) {
@@ -1549,6 +1576,7 @@
         source.remove();
       }
       for(const card of container.children)refreshGroup(card);
+      renderModules();
       renderSettingsPreview();
       update();
       scheduleViewportLayout();
@@ -1556,9 +1584,9 @@
     }
     function renderSettingsPreview() {
       settingsPreview.replaceChildren();previewCity=null;
-      if(settingsPanel.hidden || !container.firstElementChild)return;
+      if(settingsPanel.hidden || !container.querySelector('.clock-card:not(.instrument)'))return;
       previewCity={...(catalog.find(city=>city.zone===localZone) || {id:'browser-local',name:t('local'),country:'',zone:localZone})};
-      const card=container.firstElementChild.cloneNode(true);
+      const card=container.querySelector('.clock-card:not(.instrument)').cloneNode(true);
       card.classList.remove('dragging');card.classList.add('preview-clock');
       card.removeAttribute('tabindex');card.setAttribute('aria-label',t('localPreview'));
       for(const element of card.querySelectorAll('.remove-actions,.remove,.time-editor'))element.remove();
@@ -1622,6 +1650,7 @@
         dayChange.classList.toggle('past',dayDelta<0);
       }
       updateSettingsPreview(realNow);
+      updateModules();
     }
     function showOptions() {
       const query=search.value.trim().toLowerCase(); options.replaceChildren();
@@ -1630,7 +1659,7 @@
         const button=document.createElement('button'); button.className='city-option';
         button.append(document.createTextNode(cityName(city))); const label=document.createElement('span'); label.textContent=city.zone; button.append(label);
         button.onclick=()=>{
-          if(cities.length>=clockLimit())return;
+          if(moduleCount()>=clockLimit())return;
           // Adding a city is a new entrance, even when this pair fused in the past.
           if(settings.mergeTimezones && animationsEnabled()) {
             const date=new Date();
@@ -1640,8 +1669,9 @@
         }; options.append(button);
       }
       if (!matches.length) { const p=document.createElement('p'); p.className='empty';p.textContent=t('noResults');options.append(p); }
+      addModuleOptions(query);
     }
-    document.getElementById('add').onclick=()=>{if(cities.length>=clockLimit())return;search.value='';showOptions();picker.showModal();search.focus();};
+    document.getElementById('add').onclick=()=>{if(moduleCount()>=clockLimit())return;search.value='';showOptions();picker.showModal();search.focus();};
     document.addEventListener('keydown',event=>{if(event.key==='Escape' && !picker.open && !languagePicker.open && !capturePreview.open && !developerConfirm.open && !document.getElementById('install-help').open){if(timeEdit)finishTimeEdit(true);else if(!settingsPanel.hidden)setSettingsOpen(false);else resetPreview();}});
     let backgroundGesture = null;
     document.addEventListener('pointerdown',event=>{
@@ -1692,13 +1722,13 @@
     }
     function fitViewportLayout() {
       if(renderedClockLimit!==clockLimit()) {
-        if(cities.length>Math.min(renderedClockLimit,clockLimit())){render();return;}
+        if(moduleCount()>Math.min(renderedClockLimit,clockLimit())){render();return;}
         renderedClockLimit=clockLimit();
       }
       if(pendingRemoval || clockReorder?.moved)return;
       const addButton=document.getElementById('add');
-      addButton.disabled=cities.length>=clockLimit();
-      const limitMessages={zh:`最多显示 ${clockLimit()} 个时钟`,en:`Maximum ${clockLimit()} clocks`,fr:`${clockLimit()} horloges maximum`};
+      addButton.disabled=moduleCount()>=clockLimit();
+      const limitMessages={zh:`最多显示 ${clockLimit()} 个模块`,en:`Maximum ${clockLimit()} modules`,fr:`${clockLimit()} modules maximum`};
       addButton.title=addButton.disabled?(limitMessages[settings.language] || limitMessages.en):t('add');
       addButton.setAttribute('aria-label',addButton.title);
       if(addButton.disabled && picker.open)picker.close();
@@ -1840,6 +1870,280 @@
       if(event.clientX<rect.left || event.clientX>rect.right || event.clientY<rect.top || event.clientY>rect.bottom)installHelp.close();
     });
     if('serviceWorker' in navigator && window.isSecureContext)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+    // ---- Efficiency modules: BeEfficient quota dials and the Rentable sprint. ----
+    Object.assign(messages.zh,{addTitle:'添加模块',modulesSection:'效率模块',citiesSection:'城市',quotaWord:'额度',remainingWord:'剩余',countdownTitle:'剩余时间',countdownLabel:'回本冲刺',earningsTitle:'已赚',breakEvenWord:'回本',apiTitle:'API 额度',fiveHour:'5 小时',weekly:'本周',weeklyScoped:'{model} 本周',daysUnit:'天',resetsAt:'{time} 重置',resetUnknown:'重置时间未知',updatedAgo:'更新于 {ago}',justNow:'刚刚',minutesAgo:'{n} 分钟前',hoursAgo:'{n} 小时前',beeOffline:'BeEfficient 未运行',beeIncompatible:'BeEfficient 版本较新，请更新 Be Present',beeStarting:'BeEfficient 正在启动',signInNeeded:'需要登录',noReading:'暂无读数',staleReading:'读数已过期',windowMissing:'该账号没有这个额度窗口',billingAt:'{date} 00:00 扣款',since:'{date} 起',breakEvenLeft:'距回本还差 {amount}',brokeEven:'已回本，超出 {amount}',entries:'{n} 笔收入',apiMonthly:'每月 $200 · 手动更新',apiNotSet:'点击填写 API 余额',beeSettings:'效率模块',beeAddress:'BeEfficient 地址',beeConnected:'已连接',manageSprint:'收入与周期',sprintTitle:'收入与周期',startDate:'开始日',deadlineDate:'扣款日',costLabel:'本期花费 €',apiBalance:'API 余额 $',addIncome:'记一笔收入',incomeSource:'来源',incomeAmount:'净额 €',addEntry:'记入',saveSprint:'保存',saved:'已保存',saveFailed:'保存失败：{error}',removeModule:'移除 {name}',notConnectedHint:'未连接 BeEfficient（{url}），只能添加剩余时间与已赚。'});
+    Object.assign(messages.en,{addTitle:'Add a module',modulesSection:'Efficiency',citiesSection:'Cities',quotaWord:'Quota',remainingWord:'LEFT',countdownTitle:'Time left',countdownLabel:'Break-even sprint',earningsTitle:'Earned',breakEvenWord:'BREAK-EVEN',apiTitle:'API credit',fiveHour:'5-hour',weekly:'Weekly',weeklyScoped:'{model} weekly',daysUnit:'DAYS',resetsAt:'Resets {time}',resetUnknown:'Reset time unknown',updatedAgo:'Updated {ago}',justNow:'just now',minutesAgo:'{n} min ago',hoursAgo:'{n} h ago',beeOffline:'BeEfficient is not running',beeIncompatible:'BeEfficient is newer; update Be Present',beeStarting:'BeEfficient is starting',signInNeeded:'Sign-in needed',noReading:'No reading yet',staleReading:'Reading is stale',windowMissing:'This account has no such window',billingAt:'Billing {date} 00:00',since:'Since {date}',breakEvenLeft:'{amount} to break even',brokeEven:'Broke even, +{amount}',entries:'{n} entries',apiMonthly:'$200 monthly · entered by hand',apiNotSet:'Click to enter the API balance',beeSettings:'Efficiency',beeAddress:'BeEfficient address',beeConnected:'Connected',manageSprint:'Income and period',sprintTitle:'Income and period',startDate:'Start',deadlineDate:'Billing date',costLabel:'Cost this period €',apiBalance:'API balance $',addIncome:'Add income',incomeSource:'Source',incomeAmount:'Net €',addEntry:'Add',saveSprint:'Save',saved:'Saved',saveFailed:'Could not save: {error}',removeModule:'Remove {name}',notConnectedHint:'BeEfficient is not connected ({url}). Only time left and earnings can be added.'});
+    Object.assign(messages.fr,{addTitle:'Ajouter un module',modulesSection:'Efficacité',citiesSection:'Villes',quotaWord:'Quota',remainingWord:'RESTANT',countdownTitle:'Temps restant',countdownLabel:'Objectif rentabilité',earningsTitle:'Gagné',breakEvenWord:'RENTABILITÉ',apiTitle:'Crédit API',fiveHour:'5 heures',weekly:'Semaine',weeklyScoped:'{model} · semaine',daysUnit:'JOURS',resetsAt:'Réinitialisé {time}',resetUnknown:'Réinitialisation inconnue',updatedAgo:'Mis à jour {ago}',justNow:'à l’instant',minutesAgo:'il y a {n} min',hoursAgo:'il y a {n} h',beeOffline:'BeEfficient n’est pas lancé',beeIncompatible:'BeEfficient est plus récent ; mettez Be Present à jour',beeStarting:'BeEfficient démarre',signInNeeded:'Connexion requise',noReading:'Pas encore de relevé',staleReading:'Relevé ancien',windowMissing:'Ce compte n’a pas cette fenêtre',billingAt:'Prélèvement le {date} à 00:00',since:'Depuis le {date}',breakEvenLeft:'Encore {amount} pour être rentable',brokeEven:'Rentable, +{amount}',entries:'{n} recettes',apiMonthly:'200 $ par mois · saisi à la main',apiNotSet:'Cliquer pour saisir le solde API',beeSettings:'Efficacité',beeAddress:'Adresse BeEfficient',beeConnected:'Connecté',manageSprint:'Recettes et période',sprintTitle:'Recettes et période',startDate:'Début',deadlineDate:'Prélèvement',costLabel:'Coût de la période €',apiBalance:'Solde API $',addIncome:'Ajouter une recette',incomeSource:'Source',incomeAmount:'Net €',addEntry:'Ajouter',saveSprint:'Enregistrer',saved:'Enregistré',saveFailed:'Échec : {error}',removeModule:'Retirer {name}',notConnectedHint:'BeEfficient n’est pas connecté ({url}). Seuls le temps restant et les gains sont disponibles.'});
+    const fill=(text,values)=>text.replace(/\{(\w+)\}/g,(match,key)=>values[key]??match);
+    const servedByBee=/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && location.pathname.startsWith('/present');
+    let beeBase=servedByBee?'':'http://127.0.0.1:8765';
+    try { const saved=localStorage.getItem('be-present-bee-url'); if(saved!==null && !servedByBee) beeBase=saved; } catch {}
+    // Data contract version this page understands: BeEfficient CONTRACT.md.
+    const BEE_SCHEMA=1;
+    const deskDefaults={start:'2026-12-07',deadline:'2026-12-19',cost:216,api:{balance:null,updatedAt:null},earnings:[]};
+    const bee={state:null,desk:{...deskDefaults},status:'idle',checkedAt:null};
+    const moduleTypes=['quota','countdown','earnings','api'];
+    // Efficiency modules exist only while a BeEfficient service answers; first connection brings a starter set.
+    const starterModules=[{id:'m-countdown',type:'countdown'},{id:'m-weekly',type:'quota',account:'claude',window:'weekly_all|'},{id:'m-fable',type:'quota',account:'claude',window:'weekly_scoped|fable'},{id:'m-earnings',type:'earnings'}];
+    let modules=null;
+    try {
+      const saved=JSON.parse(localStorage.getItem('be-present-modules'));
+      if(Array.isArray(saved)) modules=saved.filter(item=>item && typeof item.id==='string' && moduleTypes.includes(item.type)).slice(0,8);
+    } catch {}
+    let beeConnected=false,beeFailures=0;
+    function saveModules() { try { localStorage.setItem('be-present-modules',JSON.stringify((modules||[]).map(({el,...item})=>item))); } catch {} }
+    // Fused clocks share one card, so the limit counts cards rather than cities.
+    function clockCardCount() { const cards=new Set(cities.map(city=>city.el).filter(Boolean)); return cards.size+cities.filter(city=>!city.el).length; }
+    function activeModules() { return beeConnected && modules ? modules : []; }
+    function moduleCount() { return clockCardCount()+activeModules().length; }
+    function visibleModules() { return activeModules().slice(0,Math.max(0,clockLimit()-container.querySelectorAll('.clock-card:not(.instrument)').length)); }
+    function windowKey(window) { return `${window.kind || 'd'+(window.durationMinutes||0)}|${(window.label||'').toLowerCase()}`; }
+    function matchWindow(windows,key) {
+      const [kind,label]=key.split('|');
+      return (windows||[]).find(window=>(window.kind || 'd'+(window.durationMinutes||0))===kind && (label ? (window.label||'').toLowerCase().includes(label) : !window.label));
+    }
+    function windowName(window) {
+      if(!window) return '';
+      if(window.kind==='session' || window.durationMinutes===300) return (window.label?window.label+' · ':'')+t('fiveHour');
+      if(window.kind==='weekly_scoped') return fill(t('weeklyScoped'),{model:window.label||''});
+      if(window.kind==='weekly_all' || window.durationMinutes===10080) return (window.label?window.label+' · ':'')+t('weekly');
+      return window.label || (window.durationMinutes?Math.round(window.durationMinutes/60)+' h':t('quotaWord'));
+    }
+    function storedWindowName(key) {
+      const [kind,label]=key.split('|');
+      const pretty=label?label.replace(/\b\w/g,letter=>letter.toUpperCase()):'';
+      return windowName({kind:kind.startsWith('d')?undefined:kind,durationMinutes:kind.startsWith('d')?Number(kind.slice(1)):undefined,label:pretty});
+    }
+    function accountById(id) { return bee.state?.accounts?.find(account=>account.id===id || (id==='claude' && account.provider==='claude') || (id==='codex' && account.provider==='codex')); }
+    function moduleName(module) {
+      if(module.type==='countdown') return t('countdownTitle');
+      if(module.type==='earnings') return t('earningsTitle');
+      if(module.type==='api') return t('apiTitle');
+      const account=accountById(module.account);
+      return `${account?.label || ({claude:'Claude',codex:'ChatGPT / Codex'})[module.account] || module.account} · ${windowName(matchWindow(account?.windows,module.window)) || storedWindowName(module.window)}`;
+    }
+    function agoText(seconds) {
+      const elapsed=Math.max(0,Date.now()/1000-seconds);
+      return elapsed<90?t('justNow'):elapsed<3600?fill(t('minutesAgo'),{n:Math.round(elapsed/60)}):fill(t('hoursAgo'),{n:Math.round(elapsed/3600)});
+    }
+    function money(value,currency='€') {
+      const locale=locales[settings.language] || 'en-GB';
+      const text=new Intl.NumberFormat(locale,{maximumFractionDigits:2}).format(Math.round(value*100)/100);
+      return currency==='$'?'$'+text:text+(settings.language==='en'?'':' ')+'€';
+    }
+    function parseDay(value) { const [year,month,day]=String(value).split('-').map(Number); return new Date(year,month-1,day); }
+    function shortDate(date) { return new Intl.DateTimeFormat(locales[settings.language] || 'en-GB',{month:'short',day:'numeric'}).format(date); }
+    function dateTimeShort(seconds) { return new Intl.DateTimeFormat(locales[settings.language] || 'en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(seconds*1000)); }
+    function durationText(seconds,withSeconds=false) {
+      seconds=Math.max(0,Math.floor(seconds));
+      const days=Math.floor(seconds/86400),hours=Math.floor(seconds%86400/3600),minutes=Math.floor(seconds%3600/60),rest=seconds%60;
+      const clock=`${String(hours).padStart(2,'0')}:${String(minutes).padStart(2,'0')}`+(withSeconds?`:${String(rest).padStart(2,'0')}`:'');
+      return days?`${days}${settings.language==='zh'?'天':'d'} ${clock}`:clock;
+    }
+    function buildModuleCard(module) {
+      const card=document.createElement('article');card.className='clock-card instrument';card.dataset.kind=module.type;
+      let ticks='';
+      for(let i=0;i<60;i++) ticks+=`<line x1="120" y1="${i%5===0?12:13}" x2="120" y2="${i%5===0?22:17}" transform="rotate(${i*6} 120 120)" stroke="${i%5===0?'#929292':'#363636'}" stroke-width="${i%5===0?1.6:1}"/>`;
+      const outside=settings.enabled.numerals && settings.numeralPosition==='outside';
+      const radius=outside?136:66;
+      const numerals=[['0',0],['25',90],['50',180],['75',270]].map(([label,angle])=>{const a=angle*Math.PI/180;return `<text x="${(120+radius*Math.sin(a)).toFixed(2)}" y="${(120-radius*Math.cos(a)).toFixed(2)}">${label}</text>`;}).join('');
+      card.innerHTML=`<svg class="dial" viewBox="${outside?'-28 -28 296 296':'0 0 240 240'}" data-numeral-position="${outside?'outside':'inside'}" aria-hidden="true"><circle cx="120" cy="120" r="118" fill="none" stroke="#202020" stroke-width=".7"/>${ticks}<g class="dial-numbers" data-position="${settings.numeralPosition}">${numerals}</g><circle class="ring-track" cx="120" cy="120" r="88"/><circle class="ring-fill" cx="120" cy="120" r="88" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 120 120)"/><text class="readout-value" x="120" y="114"></text><text class="readout-caption" x="120" y="148"></text></svg><div class="clock-label"><span class="home"></span></div><div class="city-line"><h2 class="city"></h2></div><p class="country"></p><p class="digital"></p><div class="clock-meta"><p class="date"></p><span class="zone"></span><p class="day-change"></p></div>`;
+      if(!settings.enabled.numerals) card.querySelector('.dial-numbers').remove();
+      const actions=document.createElement('div');actions.className='remove-actions';
+      const remove=document.createElement('button');remove.className='remove';remove.type='button';remove.textContent='×';
+      remove.onclick=event=>{event.stopPropagation();modules=modules.filter(item=>item!==module);saveModules();render();};
+      actions.append(remove);card.append(actions);
+      if(module.type!=='quota') {
+        card.classList.add('clickable');card.tabIndex=0;
+        card.addEventListener('click',event=>{if(!event.target.closest('.remove-actions'))openSprintDialog();});
+        card.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();openSprintDialog();}});
+      }
+      module.el=card;
+      return card;
+    }
+    function renderModules() {
+      for(const module of modules || []) module.el=null;
+      for(const module of visibleModules()) container.append(buildModuleCard(module));
+      updateModules();
+    }
+    function setText(element,value) { if(element && element.textContent!==value) element.textContent=value; }
+    function paintModule(module,reading) {
+      const card=module.el;if(!card)return;
+      card.classList.toggle('stale',!!reading.stale);
+      card.classList.toggle('complete',reading.percent>=100 && module.type==='earnings');
+      const fillCircle=card.querySelector('.ring-fill');
+      const dash=`${Math.max(0,Math.min(100,reading.percent ?? 0)).toFixed(2)} 100`;
+      if(fillCircle.getAttribute('stroke-dasharray')!==dash) fillCircle.setAttribute('stroke-dasharray',dash);
+      fillCircle.style.visibility=Number.isFinite(reading.percent) && reading.percent>0?'visible':'hidden';
+      setText(card.querySelector('.readout-value'),reading.value);
+      setText(card.querySelector('.readout-caption'),reading.caption);
+      setText(card.querySelector('.home'),reading.kicker);
+      setText(card.querySelector('.city'),reading.name);
+      setText(card.querySelector('.digital'),reading.digital);
+      setText(card.querySelector('.date'),reading.line);
+      setText(card.querySelector('.zone'),reading.note);
+      const remove=card.querySelector('.remove');const label=fill(t('removeModule'),{name:reading.name});
+      if(remove.title!==label){remove.title=label;remove.setAttribute('aria-label',label);}
+      if(card.getAttribute('aria-label')!==reading.name+' '+reading.value) card.setAttribute('aria-label',reading.name+' '+reading.value);
+    }
+    function beeNote() { return bee.status==='offline'?t('beeOffline'):bee.status==='starting'?t('beeStarting'):bee.status==='incompatible'?t('beeIncompatible'):''; }
+    function updateModules() {
+      const now=Date.now()/1000;
+      for(const module of activeModules()) {
+        if(!module.el) continue;
+        if(module.type==='quota') {
+          const account=accountById(module.account);
+          const window=matchWindow(account?.windows,module.window);
+          const stale=!account || account.status!=='available' || (account.sampledAt && now-account.sampledAt>Math.max(900,account.staleAfterSeconds||0));
+          const expired=window?.resetsAt && window.resetsAt<=now;
+          const note=beeNote() || (account?.status==='sign-in-needed'?t('signInNeeded'):!window?(account?.windows?.length?t('windowMissing'):t('noReading')):account.sampledAt?fill(t('updatedAgo'),{ago:agoText(account.sampledAt)})+(stale?' · '+t('staleReading'):''):t('noReading'));
+          paintModule(module,{kicker:t('quotaWord'),name:moduleName(module),percent:window&&!expired?window.remainingPercent:null,
+            value:window&&!expired?Math.round(window.remainingPercent)+'%':'—',caption:t('remainingWord'),stale:stale || expired,
+            digital:window?.resetsAt?durationText(window.resetsAt-now):'—',line:window?.resetsAt?fill(t('resetsAt'),{time:dateTimeShort(window.resetsAt)}):t('resetUnknown'),note});
+        } else if(module.type==='countdown') {
+          const start=parseDay(bee.desk.start).getTime()/1000,end=parseDay(bee.desk.deadline).getTime()/1000,left=Math.max(0,end-now);
+          paintModule(module,{kicker:t('countdownLabel'),name:t('countdownTitle'),percent:end>start?left/(end-start)*100:0,
+            value:String(Math.floor(left/86400)),caption:t('daysUnit'),digital:durationText(left%86400,true),
+            line:fill(t('billingAt'),{date:shortDate(parseDay(bee.desk.deadline))}),note:fill(t('since'),{date:shortDate(parseDay(bee.desk.start))})});
+        } else if(module.type==='earnings') {
+          const total=(bee.desk.earnings||[]).reduce((sum,row)=>sum+(Number(row.amount)||0),0),cost=Number(bee.desk.cost)||216;
+          paintModule(module,{kicker:t('countdownLabel'),name:t('earningsTitle'),percent:total/cost*100,value:Math.floor(total/cost*100)+'%',caption:t('breakEvenWord'),
+            digital:money(total),line:total<cost?fill(t('breakEvenLeft'),{amount:money(cost-total)}):fill(t('brokeEven'),{amount:money(total-cost)}),
+            note:beeNote() || fill(t('entries'),{n:(bee.desk.earnings||[]).length})});
+        } else if(module.type==='api') {
+          const balance=bee.desk.api?.balance,has=Number.isFinite(balance);
+          paintModule(module,{kicker:t('quotaWord'),name:t('apiTitle'),percent:has?balance/2:null,value:has?'$'+Math.round(balance):'—',caption:'/ $200',
+            digital:has?money(balance,'$'):'—',line:has?t('apiMonthly'):t('apiNotSet'),note:bee.desk.api?.updatedAt?fill(t('updatedAgo'),{ago:agoText(bee.desk.api.updatedAt)}):beeNote()});
+        }
+      }
+      updateBeeSettings();
+    }
+    async function pollBee() {
+      const base=beeBase.replace(/\/+$/,'');
+      try {
+        const [stateResponse,deskResponse]=await Promise.all([fetch(base+'/state.json',{cache:'no-store'}),fetch(base+'/desk.json',{cache:'no-store'})]);
+        if(deskResponse.ok){const desk=await deskResponse.json();if(desk && typeof desk==='object' && (desk.schemaVersion ?? 1)<=BEE_SCHEMA)bee.desk={...deskDefaults,...desk};}
+        if(stateResponse.ok){
+          const state=await stateResponse.json();
+          // A newer data contract may change meanings, so modules stay hidden until Be Present is updated.
+          if((state.schemaVersion ?? 1)>BEE_SCHEMA){bee.status='incompatible';console.warn('BeEfficient schema',state.schemaVersion,'needs a newer Be Present');}
+          else {bee.state=state;bee.status='ok';}
+        }
+        else bee.status=stateResponse.status===503?'starting':'offline';
+      } catch { bee.status='offline'; }
+      bee.checkedAt=Date.now()/1000;
+      // One missed reading is tolerated so a brief restart does not make modules flicker away.
+      beeFailures=bee.status==='ok'?0:beeFailures+1;
+      const connected=bee.status==='ok' || (beeConnected && beeFailures<2);
+      if(connected && !modules){modules=starterModules.map(item=>({...item}));saveModules();}
+      if(connected!==beeConnected){beeConnected=connected;render();}
+      updateModules();
+    }
+    // Settings: address of the BeEfficient service and a shortcut to the sprint dialog.
+    const beeFieldset=document.createElement('fieldset');beeFieldset.id='bee-settings';
+    beeFieldset.innerHTML='<legend></legend><label class="language-field bee-address"><span></span><input id="bee-url" type="text" inputmode="url" spellcheck="false" autocomplete="off"></label><p class="bee-status" id="bee-status"></p><button type="button" class="button" id="open-sprint"></button>';
+    settingsPanel.querySelector('.settings-columns').append(beeFieldset);
+    const beeUrlInput=beeFieldset.querySelector('#bee-url');
+    beeUrlInput.value=servedByBee?location.origin:beeBase;beeUrlInput.disabled=servedByBee;
+    beeUrlInput.addEventListener('change',()=>{beeBase=beeUrlInput.value.trim();try{localStorage.setItem('be-present-bee-url',beeBase);}catch{}pollBee();});
+    beeFieldset.querySelector('#open-sprint').onclick=()=>openSprintDialog();
+    function updateBeeSettings() {
+      beeFieldset.hidden=!beeConnected && !settings.developerMode && bee.status!=='incompatible';
+      setText(beeFieldset.querySelector('legend'),t('beeSettings'));
+      setText(beeFieldset.querySelector('.bee-address span'),t('beeAddress'));
+      setText(beeFieldset.querySelector('#open-sprint'),t('manageSprint'));
+      setText(beeFieldset.querySelector('#bee-status'),bee.status==='ok'?t('beeConnected'):beeNote());
+      picker.querySelector('h2') && setText(picker.querySelector('h2'),t('addTitle'));
+    }
+    // Sprint dialog: dates, cost, API balance and income entries, saved to BeEfficient.
+    const sprintDialog=document.createElement('dialog');sprintDialog.id='sprint-dialog';
+    sprintDialog.innerHTML='<div class="dialog-head"><h2></h2><button type="button" class="close" aria-label="×">×</button></div><div class="sprint-grid"><label><span data-k="startDate"></span><input type="date" name="start"></label><label><span data-k="deadlineDate"></span><input type="date" name="deadline"></label><label><span data-k="costLabel"></span><input type="number" min="0" step="0.01" name="cost"></label><label><span data-k="apiBalance"></span><input type="number" min="0" step="0.01" name="api"></label></div><h3 data-k="addIncome"></h3><form class="sprint-add"><input name="source" required><input name="amount" type="number" min="0.01" step="0.01" required><button class="button" data-k="addEntry"></button></form><ul class="sprint-list"></ul><div class="sprint-actions"><button type="button" class="button sprint-save" data-k="saveSprint"></button><span class="sprint-status" role="status"></span></div>';
+    document.body.append(sprintDialog);
+    let sprintDraft=null;
+    function renderSprintList() {
+      const list=sprintDialog.querySelector('.sprint-list');list.replaceChildren();
+      for(const row of sprintDraft.earnings.slice().reverse()) {
+        const item=document.createElement('li');const text=document.createElement('span');text.textContent=`${row.date} · ${row.source} · ${money(Number(row.amount)||0)}`;
+        const remove=document.createElement('button');remove.type='button';remove.className='close';remove.textContent='×';remove.setAttribute('aria-label',fill(t('removeModule'),{name:row.source}));
+        remove.onclick=()=>{sprintDraft.earnings=sprintDraft.earnings.filter(entry=>entry!==row);renderSprintList();};
+        item.append(text,remove);list.append(item);
+      }
+    }
+    function openSprintDialog() {
+      sprintDraft=JSON.parse(JSON.stringify(bee.desk));
+      setText(sprintDialog.querySelector('h2'),t('sprintTitle'));
+      for(const element of sprintDialog.querySelectorAll('[data-k]')) setText(element,t(element.dataset.k));
+      sprintDialog.querySelector('[name=source]').placeholder=t('incomeSource');
+      sprintDialog.querySelector('[name=amount]').placeholder=t('incomeAmount');
+      sprintDialog.querySelector('[name=start]').value=sprintDraft.start;
+      sprintDialog.querySelector('[name=deadline]').value=sprintDraft.deadline;
+      sprintDialog.querySelector('[name=cost]').value=sprintDraft.cost;
+      sprintDialog.querySelector('[name=api]').value=sprintDraft.api?.balance ?? '';
+      setText(sprintDialog.querySelector('.sprint-status'),bee.status==='ok'?'':beeNote());
+      renderSprintList();
+      if(!sprintDialog.open) sprintDialog.showModal();
+    }
+    sprintDialog.querySelector('.close').onclick=()=>sprintDialog.close();
+    sprintDialog.querySelector('.sprint-add').addEventListener('submit',event=>{
+      event.preventDefault();
+      const form=event.currentTarget,amount=parseFloat(form.amount.value);
+      if(!(amount>0))return;
+      const now=new Date();
+      sprintDraft.earnings.push({id:Date.now().toString(36),date:`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`,source:form.source.value.trim().slice(0,120),amount});
+      form.reset();renderSprintList();
+    });
+    sprintDialog.querySelector('.sprint-save').onclick=async()=>{
+      const status=sprintDialog.querySelector('.sprint-status');
+      const value=name=>sprintDialog.querySelector(`[name=${name}]`).value;
+      if(value('start'))sprintDraft.start=value('start');
+      if(value('deadline'))sprintDraft.deadline=value('deadline');
+      if(parseFloat(value('cost'))>0)sprintDraft.cost=parseFloat(value('cost'));
+      const balance=value('api')===''?null:parseFloat(value('api'));
+      if(balance!==(sprintDraft.api?.balance ?? null))sprintDraft.api={balance:Number.isFinite(balance)?balance:null,updatedAt:Math.floor(Date.now()/1000)};
+      status.textContent='…';
+      try {
+        const response=await fetch(beeBase.replace(/\/+$/,'')+'/api/desk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(sprintDraft)});
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(result.error || response.status);
+        bee.desk={...deskDefaults,...result};status.textContent=t('saved');updateModules();
+      } catch(error) { status.textContent=fill(t('saveFailed'),{error:bee.status==='offline'?t('beeOffline'):error.message}); }
+    };
+    sprintDialog.addEventListener('click',event=>{
+      if(event.target!==sprintDialog)return;
+      const rect=sprintDialog.getBoundingClientRect();
+      if(event.clientX<rect.left || event.clientX>rect.right || event.clientY<rect.top || event.clientY>rect.bottom)sprintDialog.close();
+    });
+    // Picker: efficiency modules are listed above cities.
+    function moduleOptions(query) {
+      const offered=[];
+      const has=(type,extra={})=>activeModules().some(item=>item.type===type && Object.entries(extra).every(([key,value])=>item[key]===value));
+      for(const type of ['countdown','earnings','api']) if(!has(type)) offered.push({type,label:t(type==='countdown'?'countdownTitle':type==='earnings'?'earningsTitle':'apiTitle'),detail:t('countdownLabel')});
+      for(const account of bee.state?.accounts || []) for(const window of account.windows || []) {
+        const key=windowKey(window),id=account.provider==='claude'?'claude':account.provider==='codex'?'codex':account.id;
+        if(!has('quota',{account:id,window:key})) offered.push({type:'quota',account:id,window:key,label:`${account.label || account.id} · ${windowName(window)}`,detail:`${Math.round(window.remainingPercent)}% · ${t('quotaWord')}`});
+      }
+      return offered.filter(option=>!query || `${option.label} ${option.detail}`.toLowerCase().includes(query));
+    }
+    function addModuleOptions(query) {
+      if(!beeConnected)return;
+      const offered=moduleOptions(query);
+      if(!offered.length && query) return;
+      const heading=document.createElement('p');heading.className='picker-section';heading.textContent=t('modulesSection');
+      const fragment=[heading];
+      for(const option of offered) {
+        const button=document.createElement('button');button.className='city-option module-option';
+        button.append(document.createTextNode(option.label));const label=document.createElement('span');label.textContent=option.detail;button.append(label);
+        button.onclick=()=>{
+          if(moduleCount()>=clockLimit())return;
+          const {label:_label,detail:_detail,...module}=option;
+          modules.push({id:'m-'+Date.now().toString(36),...module});saveModules();render();picker.close();
+        };
+        fragment.push(button);
+      }
+      const citiesHeading=document.createElement('p');citiesHeading.className='picker-section';citiesHeading.textContent=t('citiesSection');
+      options.prepend(...fragment,citiesHeading);
+    }
+    pollBee();setInterval(pollBee,30000);
     applySettings(); setInterval(update,250);
   </script>
 </body>

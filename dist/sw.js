@@ -1,6 +1,6 @@
 const CACHE_PREFIX='be-present-app-';
 // The cache revision changes independently of the public release version.
-const CACHE_NAME=CACHE_PREFIX+'0.3.0-capture-2';
+const CACHE_NAME=CACHE_PREFIX+'0.4.0-modules-1';
 const APP_ROOT=new URL('./',self.location.href).href;
 const APP_ASSETS=[
   './','./index.html','./manifest.webmanifest',
